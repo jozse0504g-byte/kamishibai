@@ -57,6 +57,9 @@ let LOCAL = false; // true cuando no hay servidor (abrir index.html directo): da
 const loadLocal = () => { let d; try { d = JSON.parse(localStorage.getItem(KEY)); } catch {} d = d || seed(); d.checklist = normCk(d.checklist); if (!d.codes || d.codes.inspector === undefined) d.codes = { admin: "potato", inspector: "pato" }; return d; };
 function live() {} // indicador de conexiu00f3n eliminado
 const busy = () => document.querySelector("dialog[open]") || (document.activeElement && document.activeElement.closest && (document.activeElement.closest("#ckPop") || (document.activeElement.closest("[data-edit]") && isAdmin())));
+// Evita el parpadeo de los textos/colores por defecto: la portada se muestra al llegar los datos del admin
+function ready() { document.body.classList.remove("loading"); }
+setTimeout(ready, 4000); // por si el servidor tarda: nunca dejar la página oculta
 async function pull(force) {
   if (LOCAL) { live(); return; }
   if (!token && false) return;
@@ -65,19 +68,27 @@ async function pull(force) {
     const r = await api("GET", "/api/state?v=" + (force ? 0 : version) + "&r=" + role);
     if (r.status === 401) { doLogout(); return; }
     const j = await r.json(); live(true);
-    if (j.unchanged) return;
-    db = { people: [], marks: {}, vig: {}, texts: {}, codes: {}, checklist: [], ...j.db }; version = j.version; role = j.role; db.checklist = normCk(db.checklist); render();
-  } catch { live(false); }
+    if (j.unchanged) { ready(); return; }
+    db = { people: [], marks: {}, vig: {}, texts: {}, codes: {}, checklist: [], ...j.db }; version = j.version; role = j.role; db.checklist = normCk(db.checklist); render(); ready();
+  } catch { live(false); ready(); }
 }
 function save() {
   if (!canMark()) return;
-  if (LOCAL) { localStorage.setItem(KEY, JSON.stringify(db)); return; }
+  if (LOCAL) { localStorage.setItem(KEY, JSON.stringify(db)); toast("Guardado solo en este navegador (modo local)", "warn"); return; }
   chain = chain.then(async () => {
     const r = await api("PUT", "/api/state", { baseVersion: version, db });
-    if (r.status === 409) { await pull(true); alert("Otro administrador hizo cambios; se recargaron los datos."); return; }
-    if (!r.ok) { const j = await r.json().catch(() => ({})); alert(j.error || "No se pudo guardar"); await pull(true); return; }
-    version = (await r.json()).version; live(true);
-  }).catch(() => live(false));
+    if (r.status === 409) { await pull(true); toast("Otro administrador hizo cambios; se recargaron los datos", "bad"); return; }
+    if (!r.ok) { const j = await r.json().catch(() => ({})); toast(j.error || "No se pudo guardar", "bad"); await pull(true); return; }
+    version = (await r.json()).version; toast("Guardado");
+  }).catch(() => toast("No se pudo guardar. Revisa tu conexión", "bad"));
+}
+// Aviso flotante tipo Apple
+let toastTimer = null;
+function toast(msg, kind) {
+  let t = document.getElementById("toast");
+  if (!t) { t = document.createElement("div"); t.id = "toast"; t.setAttribute("role", "status"); document.body.appendChild(t); }
+  t.textContent = msg; t.className = "show " + (kind || "");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), kind === "bad" ? 5000 : 1800);
 }
 let timer = null;
 function startPolling() { clearInterval(timer); } // sin actualizaciu00f3n automu00e1tica: los datos se cargan al abrir o recargar la pu00e1gina
@@ -503,4 +514,5 @@ window.addEventListener("storage", e => { if (LOCAL && e.key === KEY && e.newVal
     role = "guest";
   }
   showApp();
+  if (LOCAL) ready();
 })();

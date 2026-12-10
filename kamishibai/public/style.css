@@ -634,3 +634,19 @@ thead th{padding-top:.4rem;padding-bottom:.55rem;vertical-align:top}
 @media (max-width:560px){
   th .allok{width:28px;height:28px;padding:0;margin:.45rem auto .1rem}
 }
+
+/* ===== Aviso flotante (Guardado) ===== */
+#toast{position:fixed;left:50%;bottom:max(1.4rem,env(safe-area-inset-bottom));z-index:100;transform:translate(-50%,20px);opacity:0;pointer-events:none;
+  padding:.65rem 1.2rem;border-radius:980px;font-size:.9rem;font-weight:500;color:#fff;background:rgba(29,29,31,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  box-shadow:0 10px 30px rgba(0,0,0,.25);transition:opacity .3s ease,transform .4s cubic-bezier(.2,.9,.3,1.2);max-width:calc(100vw - 32px);text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#toast.bad{background:rgba(229,56,75,.95)}
+#toast.warn{background:rgba(255,149,0,.95);color:#1d1d1f}
+[data-theme=dark] #toast{background:rgba(245,245,247,.95);color:#000}
+[data-theme=dark] #toast.bad{background:rgba(229,56,75,.95);color:#fff}
+[data-theme=dark] #toast.warn{background:rgba(255,149,0,.95);color:#1d1d1f}
+
+/* ===== Sin parpadeo del dise\u00f1o por defecto: la portada aparece cuando ya cargaron los datos ===== */
+.cover-inner,.blob,.cover-theme{transition:opacity .55s ease}
+body.loading .cover-inner,body.loading .blob,body.loading .cover-theme{opacity:0}
+body.loading .cover-inner{animation:none}
