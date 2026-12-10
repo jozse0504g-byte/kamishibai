@@ -55,7 +55,7 @@ async function api(method, path, body) {
 }
 let LOCAL = false; // true cuando no hay servidor (abrir index.html directo): datos en localStorage, admin sin clave
 const loadLocal = () => { let d; try { d = JSON.parse(localStorage.getItem(KEY)); } catch {} d = d || seed(); d.checklist = normCk(d.checklist); if (!d.codes || d.codes.inspector === undefined) d.codes = { admin: "potato", inspector: "pato" }; return d; };
-function live(ok) { const l = $("#live"); if (LOCAL) { l.textContent = "● Modo local"; l.style.color = "#ff9f0a"; return; } l.textContent = ok ? "● En vivo" : "● Sin conexión"; l.style.color = ok ? "#1f9d55" : "#e5384b"; }
+function live(ok) { const l = $("#live"); if (LOCAL) { l.textContent = "● Modo local"; l.style.color = "#ff9f0a"; return; } l.textContent = ok ? "● Conectado" : "● Sin conexión"; l.style.color = ok ? "#1f9d55" : "#e5384b"; }
 const busy = () => document.querySelector("dialog[open]") || (document.activeElement && document.activeElement.closest && (document.activeElement.closest("#ckPop") || (document.activeElement.closest("[data-edit]") && isAdmin())));
 async function pull(force) {
   if (LOCAL) { live(); return; }
@@ -80,8 +80,7 @@ function save() {
   }).catch(() => live(false));
 }
 let timer = null;
-function startPolling() { clearInterval(timer); timer = setInterval(() => { if (!document.hidden) pull(); }, 4000); }
-document.addEventListener("visibilitychange", () => { if (!document.hidden) pull(); });
+function startPolling() { clearInterval(timer); } // sin actualizaciu00f3n automu00e1tica: los datos se cargan al abrir o recargar la pu00e1gina
 
 /* ---------- estado ---------- */
 let role = "guest";
