@@ -55,7 +55,7 @@ async function api(method, path, body) {
 }
 let LOCAL = false; // true cuando no hay servidor (abrir index.html directo): datos en localStorage, admin sin clave
 const loadLocal = () => { let d; try { d = JSON.parse(localStorage.getItem(KEY)); } catch {} d = d || seed(); d.checklist = normCk(d.checklist); if (!d.codes || d.codes.inspector === undefined) d.codes = { admin: "potato", inspector: "pato" }; return d; };
-function live(ok) { const l = $("#live"); if (LOCAL) { l.textContent = "● Modo local"; l.style.color = "#ff9f0a"; return; } l.textContent = ok ? "● Conectado" : "● Sin conexión"; l.style.color = ok ? "#1f9d55" : "#e5384b"; }
+function live() {} // indicador de conexiu00f3n eliminado
 const busy = () => document.querySelector("dialog[open]") || (document.activeElement && document.activeElement.closest && (document.activeElement.closest("#ckPop") || (document.activeElement.closest("[data-edit]") && isAdmin())));
 async function pull(force) {
   if (LOCAL) { live(); return; }
@@ -109,7 +109,7 @@ function avatar(p, anon) {
 }
 const dots = () => `<span class="dots" aria-label="Nombre oculto"><i></i><i></i><i></i><i></i><i></i></span>`;
 const whoHTML = (p, extra = "") => canMark()
-  ? `<div class="who"><img class="av" src="${esc(avatar(p))}" alt="">${esc(p.name)}${extra}</div>`
+  ? `<div class="who"><img class="av" src="${esc(avatar(p))}" alt=""><span class="wn">${esc(p.name)}</span>${extra}</div>`
   : `<div class="who"><img class="av ghost" src="${esc(avatar(p, true))}" alt="">${dots()}</div>`;
 
 /* ---------- periodos ---------- */
@@ -158,33 +158,26 @@ function render() {
   if (ckOpen) { ckAnchor = document.querySelector(".ck-btn"); if (ckAnchor) placeChecklist(); if (!document.activeElement.closest("#ckPop")) renderChecklist(); }
 }
 
-// Totales por semana y por mes (solo conteos, sin nombres)
+// Totales por mes (solo conteos, sin nombres). El inspector no lo ve.
 function renderTotals() {
-  const m = mondayOf(cursor), ws = key(m), we = key(addDays(m, 6));
-  const wt = totals(ws, we);
+  const box = $("#totals");
+  box.hidden = role === "inspector";
+  if (role === "inspector") { box.innerHTML = ""; return; }
   const sp = period; period = "month"; const mb = buckets(); period = sp;
-  const ms = mb[0].s, me = mb[mb.length - 1].e, mt = totals(ms, me);
+  const mt = totals(mb[0].s, mb[mb.length - 1].e);
   const nums = t => `<div class="tot-row"><div class="tn ok"><b>${t.ok}</b><span>✓ Todo bien</span></div><div class="tn bad"><b>${t.bad}</b><span>✕ ${t.bad === 1 ? "Strike" : "Strikes"}</span></div></div>`;
-  const weekCard = `<div class="card tot"><div class="tot-head"><div><span class="chip" data-edit="chipWeek">Semana</span><h2 data-edit="totWeekTitle">Totales por semana</h2><p class="muted small">${m.getDate()} ${MONTHS[m.getMonth()]} – ${addDays(m, 4).getDate()} ${MONTHS[addDays(m, 4).getMonth()]}</p></div><button class="ck-btn" aria-haspopup="dialog"><span class="ck-ico">☑︎</span> Check List</button></div>${nums(wt)}</div>`;
-  if (role === "inspector") { $("#totals").className = "totals one"; $("#totals").innerHTML = weekCard; return; }
   const list = mb.map(b => { const t = totals(b.s, b.e); return `<li><span>${esc(b.label)}</span><span class="counts"><span class="${t.ok ? "ok" : "z"}">✓${t.ok}</span><span class="${t.bad ? "bad" : "z"}">✕${t.bad}</span></span></li>`; }).join("");
   const monthName = cursor.toLocaleDateString("es", { month: "long", year: "numeric" });
-  $("#totals").className = "totals";
-  $("#totals").innerHTML = weekCard + `<div class="card tot"><span class="chip" data-edit="chipMonth">Mes</span><h2 data-edit="totMonthTitle">Totales por mes</h2><p class="muted small" style="text-transform:capitalize">${monthName}</p>${nums(mt)}<ul class="wk">${list}</ul></div>`;
+  box.className = "totals one";
+  box.innerHTML = `<div class="card tot"><span class="chip" data-edit="chipMonth">Mes</span><h2 data-edit="totMonthTitle">Totales por mes</h2><p class="muted small" style="text-transform:capitalize">${monthName}</p>${nums(mt)}<ul class="wk">${list}</ul></div>`;
 }
 
 function range() { const b = buckets(); return [b[0].s, b[b.length - 1].e]; }
 
 function renderBento() {
   const [s, e] = range();
-  if (role === "guest") {
-    const t = totals(s, e);
-    $("#bento").className = "bento two";
-    $("#bento").innerHTML = `
-      <div class="tile okt"><span class="lbl" data-edit="tileOk">Todo bien</span><span class="big">${t.ok}</span><span class="lbl" data-edit="tileOkSub">✓ en el periodo</span></div>
-      <div class="tile badt"><span class="lbl" data-edit="tileBad">Reglas no cumplidas</span><span class="big">${t.bad}</span><span class="lbl" data-edit="tileBadSub">✕ en el periodo</span></div>`;
-    return;
-  }
+  $("#bento").hidden = role === "guest";
+  if (role === "guest") { $("#bento").innerHTML = ""; return; }
   $("#bento").className = "bento";
   let ok = 0, bad = 0; db.people.forEach(p => { const m = marksIn(p.id, s, e); ok += m.ok; bad += m.bad; });
   const v = db.people.find(p => p.id === db.vig[weekKey(cursor)]);
@@ -198,17 +191,24 @@ function renderBento() {
     <div class="tile"><span class="lbl" data-edit="tileTeam">Equipo</span><span class="big">${db.people.length}</span><span class="lbl" data-edit="tileTeamSub">colaboradores</span></div>`;
 }
 
+// Botón “todo bien” por día (inspector y admin): marca ✓ a todos los que aún no tienen marca. Si ya están todos en ✓, los quita.
+function allOkBtn(b) {
+  if (!canMark() || !db.people.length) return "";
+  const all = db.people.every(p => db.marks[p.id + "|" + b.s]?.type === "check"), fut = b.s > todayKey;
+  return `<button class="allok ${all ? "on" : ""}" data-allok="${b.s}" ${fut ? "disabled" : ""} title="${all ? "Quitar todos los ✓ de este día" : "Marcar todos ✓ (todo bien)"}" aria-label="${all ? "Quitar todos los palomitas" : "Marcar todos con palomita"}">✓<span class="t"> Todos</span></button>`;
+}
+
 function renderTable() {
   const bs = buckets(), single = bs.every(b => b.s === b.e);
   if (role === "guest") {
     const row = (label, cls, sym, f) => `<tr><td><div class="who"><span class="cell ${cls}">${sym}</span>${label}</div></td>${bs.map(b => { const n = totals(b.s, b.e)[f]; return `<td><span class="bignum ${n ? cls : "z"}">${n}</span></td>`; }).join("")}</tr>`;
-    const head = `<tr><th>Conteo del equipo</th>${bs.map(b => `<th class="${b.s === todayKey && single ? "today-col" : ""}">${esc(b.label)}</th>`).join("")}</tr>`;
+    const head = `<tr><th>Conteo del equipo</th>${bs.map(b => `<th class="${b.s === todayKey && single ? "today-col" : ""}">${esc(b.label)}${single ? allOkBtn(b) : ""}</th>`).join("")}</tr>`;
     $("#tbl").innerHTML = `<thead>${head}</thead><tbody>${row("Todo bien", "ok", "✓", "ok")}${row("Strikes", "bad", "✕", "bad")}</tbody>`;
     $("#tblNote").textContent = "Solo se muestra el conteo total. Nadie ve nombres.";
     return;
   }
   const people = db.people; // el orden lo define el admin
-  const head = `<tr><th>Colaborador</th>${bs.map(b => `<th class="${b.s === todayKey && single ? "today-col" : ""}">${esc(b.label)}</th>`).join("")}</tr>`;
+  const head = `<tr><th>Colaborador</th>${bs.map(b => `<th class="${b.s === todayKey && single ? "today-col" : ""}">${esc(b.label)}${single ? allOkBtn(b) : ""}</th>`).join("")}</tr>`;
   const vigId = db.vig[weekKey(cursor)];
   const rows = people.map(p => `<tr class="${p.id === vigId ? "is-vig" : ""}"><td>${whoHTML(p, p.id === vigId ? '<span class="vig-badge">👁 Inspector</span>' : "")}</td>${bs.map(b => {
     if (single) {
@@ -265,7 +265,7 @@ function showApp() {
   $("#login").hidden = !loginOpen;
   $("#app").hidden = !entered;
   $("#cover").classList.toggle("gone", entered);
-  $("#logout").hidden = !canMark();
+  $("#logout").hidden = false;
   $("#coverBtn").hidden = !canMark();
   render(); pull(true); startPolling();
 }
@@ -330,6 +330,9 @@ $("#loginForm").onsubmit = async e => {
   } catch { $("#loginErr").hidden = false; }
 };
 $("#logout").onclick = doLogout;
+// El logo / nombre regresa al inicio (portada). Para el admin, el texto del nombre sigue siendo editable.
+$("#home").addEventListener("click", e => { if (isAdmin() && e.target.closest("[data-edit]")) return; doLogout(); });
+$("#home").addEventListener("keydown", e => { if (e.key === "Enter" && !(isAdmin() && e.target.closest("[data-edit]"))) doLogout(); });
 
 /* ---------- navegación ---------- */
 $("#periodSeg").onclick = e => { const b = e.target.closest("button"); if (b) { period = b.dataset.p; render(); } };
@@ -422,6 +425,12 @@ $("#saveCodes").onclick = () => {
   db.codes = { admin: a, inspector: i }; save(); alert("Guardado.");
 };
 
+$("#tbl").addEventListener("click", e => {
+  const b = e.target.closest("[data-allok]"); if (!b || !canMark() || b.disabled) return;
+  const d = b.dataset.allok, all = db.people.every(p => db.marks[p.id + "|" + d]?.type === "check");
+  db.people.forEach(p => { const k = p.id + "|" + d; if (all) delete db.marks[k]; else if (!db.marks[k]) db.marks[k] = { type: "check", note: "" }; });
+  save(); render();
+});
 $("#shuffle").onclick = () => { for (let i = db.people.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [db.people[i], db.people[j]] = [db.people[j], db.people[i]]; } save(); render(); };
 
 
@@ -431,17 +440,25 @@ function renderChecklist() {
   const list = db.checklist || [], ed = isAdmin();
   $("#ckList").innerHTML = list.length
     ? list.map((c, i) => ed
-      ? `<li class="ed" style="--i:${i}"><span class="ck-num">${i + 1}</span><div class="ck-fields"><input value="${esc(c.t)}" data-ck="${i}" data-f="t" maxlength="100" placeholder="Criterio de inspección"></div><button class="ck-x" data-ck-del="${i}" aria-label="Quitar">✕</button></li>`
+      ? `<li class="ed" style="--i:${i}"><span class="ck-num">${i + 1}</span><div class="ck-fields"><textarea rows="1" value="" data-ck="${i}" data-f="t" maxlength="140" placeholder="Criterio de inspección">${esc(c.t)}</textarea></div><button class="ck-x" data-ck-del="${i}" aria-label="Quitar">✕</button></li>`
       : `<li style="--i:${i}"><span class="ck-num">${i + 1}</span><b>${esc(c.t).replace(/\((opcional)\)/i, '<em>($1)</em>')}</b></li>`).join("")
     : `<li class="empty">Aún no hay elementos.</li>`;
   $("#ckAdd").hidden = !ed;
+  autosizeCk();
 }
+// Los campos de texto crecen en alto para mostrar todo el texto (sin cortes ni desplazamiento)
+function autosizeCk() {
+  document.querySelectorAll("#ckList textarea").forEach(t => { t.style.height = "auto"; t.style.height = t.scrollHeight + "px"; });
+}
+addEventListener("resize", () => { if (ckOpen) autosizeCk(); });
 function placeChecklist() { /* ahora la ventana va centrada en pantalla (CSS) */ }
 function toggleChecklist(open, anchor) {
   ckOpen = open;
   if (open) { ckAnchor = anchor; renderChecklist(); placeChecklist(); }
+  if (open) setTimeout(autosizeCk, 60);
   $("#ckPop").classList.toggle("open", open);
   $("#ckBack").classList.toggle("open", open);
+  document.documentElement.classList.toggle("lock", open);
   if (ckAnchor) ckAnchor.classList.toggle("on", open);
 }
 document.addEventListener("click", e => {
@@ -452,6 +469,8 @@ document.addEventListener("click", e => {
 });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && ckOpen) toggleChecklist(false); });
 addEventListener("resize", () => { if (ckOpen) placeChecklist(); });
+$("#ckList").addEventListener("input", e => { if (e.target.matches("textarea")) { e.target.style.height = "auto"; e.target.style.height = e.target.scrollHeight + "px"; } });
+$("#ckList").addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches("textarea")) { e.preventDefault(); e.target.blur(); } });
 $("#ckList").addEventListener("change", e => {
   const i = e.target.dataset.ck; if (i === undefined || !isAdmin()) return;
   const f = e.target.dataset.f, v = e.target.value.trim();

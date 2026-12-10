@@ -55,10 +55,10 @@
 <!-- APP -->
 <div id="app" hidden>
   <header class="nav">
-    <div class="brand"><span class="mark-logo sm">K</span><span data-edit="brand">Kamishibai</span></div>
+    <div class="brand" id="home" role="link" tabindex="0" title="Volver al inicio"><span class="mark-logo sm">K</span><span class="brand-name" data-edit="brand">Kamishibai</span></div>
     <div class="nav-r">
-      <button class="round theme-btn" aria-label="Tema"></button><span class="live" id="live">● En vivo</span><span class="pill" id="rolePill"></span>
-      <button class="btn ghost sm" id="coverBtn" hidden>✎ Portada</button><button class="btn ghost sm" id="logout" hidden>Salir</button>
+      <button class="round theme-btn" aria-label="Tema"></button><span class="pill" id="rolePill"></span>
+      <button class="btn ghost sm" id="coverBtn" hidden aria-label="Editar portada"><span class="ico">✎</span><span class="lbl-long"> Portada</span></button><button class="btn ghost sm" id="logout">Salir</button>
     </div>
   </header>
 
@@ -95,6 +95,13 @@
       </div>
       <div class="table-wrap"><table id="tbl"></table></div>
       <p class="muted small" id="tblNote"></p>
+    </section>
+
+    <section class="card ck-card" id="ckCard">
+      <div class="ck-card-ico">☑︎</div>
+      <h2 data-edit="ckCardTitle">Check List</h2>
+      <p class="muted" data-edit="ckCardSub">Los criterios que se revisan cada semana.</p>
+      <button class="ck-btn" aria-haspopup="dialog"><span class="ck-ico">☑︎</span> Abrir Check List</button>
     </section>
 
     <section class="card admin" id="adminPanel" hidden>

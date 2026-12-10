@@ -20,7 +20,7 @@ const DEFAULT_CHECKLIST = [
 function normCk(a) {
   if (!Array.isArray(a)) return DEFAULT_CHECKLIST.map(x => ({ ...x }));
   if (a.length && a.every(x => typeof x === "string") && a[0] === "Escritorio limpio y ordenado") return DEFAULT_CHECKLIST.map(x => ({ ...x }));
-  return a.slice(0, 60).map(x => typeof x === "string" ? { t: x.slice(0, 100) } : { t: String(x?.t || "").slice(0, 100), d: String(x?.d || "").slice(0, 300) }).filter(x => x.t);
+  return a.slice(0, 60).map(x => typeof x === "string" ? { t: x.slice(0, 140) } : { t: String(x?.t || "").slice(0, 140), d: String(x?.d || "").slice(0, 300) }).filter(x => x.t);
 }
 const store = () => getStore({ name: "kamishibai", consistency: "strong" });
 const json = (o, status = 200) =>

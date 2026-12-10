@@ -518,3 +518,119 @@ tr.is-vig .vig-badge{margin-left:auto}
 h1[data-edit],h2[data-edit],h3[data-edit],.cover-title,.hero h1{overflow-wrap:normal;word-break:normal;-webkit-line-break:auto;line-break:auto;hyphens:none}
 .cover-title{max-width:100vw}
 .cover-inner{width:100%;max-width:1100px}
+
+/* =====================================================================
+   AJUSTES: header, Check List (tarjeta + ventana), tablas m\u00f3viles
+   ===================================================================== */
+
+/* --- Header --- */
+.brand{cursor:pointer;-webkit-user-select:none;user-select:none;min-width:0}
+.brand .mark-logo{transition:transform .25s cubic-bezier(.2,.9,.3,1.3)}
+.brand:hover .mark-logo{transform:scale(1.08)}
+.nav-r{flex-wrap:nowrap}
+.nav-r .btn,.nav-r .pill{white-space:nowrap}
+.nav-r .btn{flex:none}
+
+/* --- Tarjeta Check List (centrada, estilo Apple) --- */
+.ck-card{text-align:center;display:flex;flex-direction:column;align-items:center;gap:.35rem;padding:clamp(1.6rem,5vw,2.6rem) 1.4rem}
+.ck-card h2{margin-top:.5rem;font-size:clamp(1.5rem,4vw,2rem)}
+.ck-card p{max-width:34ch;margin-bottom:.9rem;font-size:clamp(.95rem,2.4vw,1.05rem)}
+.ck-card-ico{width:58px;height:58px;border-radius:18px;display:grid;place-items:center;font-size:1.7rem;color:#fff;background:linear-gradient(135deg,#0a84ff,#5e5ce6);box-shadow:0 10px 26px rgba(10,132,255,.35)}
+.ck-card .ck-btn{padding:.8rem 1.6rem;font-size:1rem}
+
+/* --- Check List: ventana que siempre cabe en pantalla --- */
+html.lock,html.lock body{overflow:hidden;overscroll-behavior:none}
+.ck-pop{display:flex;flex-direction:column;overflow:hidden;max-height:calc(100dvh - 32px);width:min(520px,calc(100vw - 24px))}
+.ck-head{flex:none}
+.ck-cols{flex:none}
+.ck-list{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;margin-bottom:.8rem;scrollbar-width:none}
+.ck-list::-webkit-scrollbar{display:none}
+#ckAdd{flex:none;align-self:flex-start}
+
+@media (max-width:560px){
+  .ck-pop{padding:1.1rem 1rem .9rem;border-radius:24px}
+  .ck-head{margin-bottom:.6rem}
+  .ck-head h3{font-size:1.35rem;margin-top:.35rem}
+  .ck-head p{display:none}
+  .ck-cols{padding:.35rem .1rem .45rem;font-size:.65rem}
+  .ck-cols,.ck-list li:not(.ed):not(.empty){grid-template-columns:26px 1fr;column-gap:.7rem}
+  .ck-list li:not(.ed):not(.empty){padding:.62rem .1rem}
+  .ck-list li:not(.ed) b{font-size:.95rem;line-height:1.3}
+  .ck-list li:not(.ed) .ck-num{font-size:.9rem}
+  .ck-list li.ed{padding:.5rem .6rem}
+}
+
+/* --- Header m\u00f3vil: compacto, sin desbordes --- */
+@media (max-width:560px){
+  .nav{gap:.5rem}
+  .brand-name{display:none}
+  .nav-r{gap:.4rem;margin-left:auto}
+  .nav-r .btn.sm{padding:.5rem .85rem;font-size:.82rem}
+  #coverBtn .lbl-long{display:none}
+  #coverBtn{padding:.5rem .8rem}
+  .pill{font-size:.68rem;padding:.3rem .65rem}
+}
+@media (max-width:360px){
+  .pill{display:none}
+}
+
+/* --- Tablas en m\u00f3vil: caben en pantalla, sin deslizar --- */
+@media (max-width:560px){
+  .table-card{padding:1rem .6rem;margin-left:0;margin-right:0}
+  .table-card .card-head{padding:0 .4rem}
+  .table-wrap{overflow-x:visible}
+  table{min-width:0;width:100%;table-layout:fixed;border-spacing:0 5px}
+  th:first-child,td:first-child{width:36%;position:static;min-width:0;max-width:none}
+  th{font-size:.6rem;letter-spacing:.03em;padding:.3rem .1rem;white-space:normal;line-height:1.25}
+  td{padding:.45rem .1rem}
+  td:first-child{padding-left:.5rem;padding-right:.2rem;border-radius:14px 0 0 14px}
+  td:last-child{border-radius:0 14px 14px 0}
+  .who{gap:.45rem;font-size:.86rem;min-width:0}
+  .who .wn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .av{width:28px;height:28px}
+  .cell{width:32px;height:32px;font-size:.9rem}
+  .cell.edit{width:34px;height:34px}
+  .bignum{font-size:1.15rem}
+  .counts{flex-direction:column;gap:0;font-size:.72rem;line-height:1.3}
+  [data-role=guest] td .who .cell{width:26px;height:26px;font-size:.8rem}
+  tr.is-vig td:first-child{padding:.25rem .3rem}
+  tr.is-vig .who{padding:.3rem .4rem .3rem .35rem;gap:.4rem}
+  tr.is-vig .vig-badge{display:none}
+  tr.is-vig .av{box-shadow:0 0 0 1.5px #f9f9fb,0 0 0 3px rgba(255,149,0,.85)}
+  [data-theme=dark] tr.is-vig .av{box-shadow:0 0 0 1.5px #2c2c2e,0 0 0 3px rgba(255,149,0,.85)}
+  .legend{gap:.7rem;font-size:.78rem}
+  .tot-row{flex-direction:column}
+  .ck-card{padding:1.6rem 1.1rem}
+}
+
+/* Check List (admin): el texto se ajusta en varias l\u00edneas, nunca se corta */
+.ck-fields textarea[data-f=t]{display:block;width:100%;resize:none;overflow:hidden;line-height:1.35;padding:.65rem .8rem;border:1px solid #d2d2d7;border-radius:12px;font:inherit;font-size:1rem;background:#fff;color:inherit;outline:none;white-space:pre-wrap;overflow-wrap:anywhere;min-height:2.6rem}
+[data-theme=dark] .ck-fields textarea[data-f=t]{background:#1c1c1e;border-color:#3a3a3c}
+.ck-fields textarea[data-f=t]:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(0,113,227,.15)}
+.ck-list li.ed{align-items:flex-start}
+.ck-list li.ed .ck-num{margin-top:.55rem}
+.ck-list li.ed .ck-x{margin-top:.35rem}
+/* Vista de lectura: el texto largo baja de l\u00ednea y nunca se corta */
+.ck-list li b{overflow-wrap:anywhere;word-break:normal;white-space:normal;min-width:0}
+@media (max-width:560px){
+  .ck-list li.ed{gap:.5rem;padding:.5rem}
+  .ck-fields textarea[data-f=t]{font-size:16px;padding:.55rem .65rem}
+}
+
+/* ===== Bot\u00f3n \u201cTodos \u2713\u201d por d\u00eda ===== */
+.allok{display:inline-flex;align-items:center;justify-content:center;gap:.1rem;margin:.45rem auto 0;min-width:30px;height:28px;padding:0 .65rem;border:0;border-radius:980px;background:var(--okbg);color:var(--ok);font:inherit;font-size:.72rem;font-weight:600;letter-spacing:0;text-transform:none;cursor:pointer;transition:transform .2s cubic-bezier(.2,.9,.3,1.3),background .2s,color .2s}
+.allok:hover:not(:disabled){transform:scale(1.07)}
+.allok:active:not(:disabled){transform:scale(.95)}
+.allok.on{background:var(--ok);color:#fff}
+.allok:disabled{opacity:.35;cursor:not-allowed}
+@media (max-width:560px){
+  .allok{min-width:26px;width:26px;height:26px;padding:0;margin-top:.3rem;font-size:.8rem}
+  .allok .t{display:none}
+}
+
+/* Bot\u00f3n \u201cTodos\u201d: debajo del d\u00eda, centrado y con aire */
+th .allok{display:flex;width:fit-content;margin:.6rem auto .2rem;height:30px;padding:0 .85rem;font-size:.75rem;gap:.2rem}
+thead th{padding-top:.4rem;padding-bottom:.55rem;vertical-align:top}
+@media (max-width:560px){
+  th .allok{width:28px;height:28px;padding:0;margin:.45rem auto .1rem}
+}
