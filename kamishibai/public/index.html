@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Kamishibai · Equipo</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- PORTADA -->
+<section id="cover" class="cover">
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+  <button class="round theme-btn cover-theme" aria-label="Tema"></button>
+  <div class="cover-inner">
+    <span class="chip" data-edit="coverChip">Bienvenido</span>
+    <h1 class="cover-title" data-edit="coverTitle">Kamishibai</h1>
+    <p class="cover-sub" data-edit="coverSub">Conducta · Orden · Limpieza</p>
+    <div class="cover-btns">
+      <div class="btn dark big" role="button" tabindex="0" id="enterGuest"><span data-edit="btnGuest">Espectador</span></div>
+      <div class="btn dark big" role="button" tabindex="0" id="enterInspector"><span data-edit="btnInspector">Inspector</span></div>
+      <div class="btn ghost big" role="button" tabindex="0" id="enterAdmin"><span data-edit="btnAdmin">Admin</span></div>
+    </div>
+    <div class="edit-only cover-tools">
+      <p class="muted small cover-hint"><span class="admin-only">Haz clic en cualquier texto para editarlo · </span>elige un color</p>
+      <div class="palette" id="palette"></div>
+      <div class="btn dark big" role="button" tabindex="0" id="coverDone">Listo</div>
+    </div>
+  </div>
+</section>
+
+<!-- ACCESO -->
+<section id="login" class="login" hidden>
+  <div class="login-card">
+    <button class="round theme-btn" style="position:absolute;top:1rem;right:1rem" aria-label="Tema"></button>
+    <div class="mark-logo">K</div>
+    <h1 id="loginTitle">Administrador</h1>
+    <p class="muted">Ingresa tu contraseña.</p>
+    <form id="loginForm">
+      <input type="password" id="code" placeholder="Contraseña" autocomplete="current-password" required>
+      <button class="btn dark" type="submit">Entrar</button>
+      <button class="btn ghost" type="button" id="loginClose">Cancelar</button>
+      <p id="loginErr" class="err" hidden>Contraseña incorrecta.</p>
+    </form>
+  </div>
+</section>
+
+<!-- APP -->
+<div id="app" hidden>
+  <header class="nav">
+    <div class="brand"><span class="mark-logo sm">K</span><span data-edit="brand">Kamishibai</span></div>
+    <div class="nav-r">
+      <button class="round theme-btn" aria-label="Tema"></button><span class="live" id="live">● En vivo</span><span class="pill" id="rolePill"></span>
+      <button class="btn ghost sm" id="coverBtn" hidden>✎ Portada</button><button class="btn ghost sm" id="logout" hidden>Salir</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <span class="chip" data-edit="chip">Conducta · Orden · Limpieza</span>
+      <h1 data-edit="title">Un equipo que se cuida<br><span class="grad">en silencio.</span></h1>
+      <p class="sub" data-edit="subtitle">Cada semana, una persona vigila. Nadie sabe quién. Todos suman.</p>
+    </section>
+
+    <section class="controls">
+      <div class="seg" id="periodSeg">
+        <button data-p="day">Día</button>
+        <button data-p="week" class="on">Semana</button>
+        <button data-p="month">Mes</button>
+      </div>
+      <div class="nav-date">
+        <button class="round" id="prev" aria-label="Anterior">‹</button>
+        <strong id="periodLabel"></strong>
+        <button class="round" id="next" aria-label="Siguiente">›</button>
+        <button class="btn ghost sm" id="today">Hoy</button>
+      </div>
+    </section>
+
+    <section class="bento" id="bento"></section>
+
+    <section class="card table-card">
+      <div class="card-head">
+        <div>
+          <span class="chip" data-edit="chipTrack">Seguimiento</span>
+          <h2 data-edit="tableTitle">Tabla del equipo</h2>
+        </div>
+        <div class="legend"><span class="ok" data-edit="legOk">✓ Todo bien</span><span class="bad" data-edit="legBad">✕ Strikes</span></div>
+      </div>
+      <div class="table-wrap"><table id="tbl"></table></div>
+      <p class="muted small" id="tblNote"></p>
+    </section>
+
+    <section class="card admin" id="adminPanel" hidden>
+      <div class="card-head"><div><span class="chip">Solo administrador</span><h2>Panel de control</h2></div></div>
+      <div class="admin-grid">
+        <div>
+          <h3>Colaboradores</h3>
+          <ul id="peopleList" class="people"></ul>
+          <button class="btn dark" id="addPerson">+ Agregar colaborador</button>
+        </div>
+        <div>
+          <h3>Inspector de la semana</h3>
+          <div class="row">
+            <select id="vigSel"></select>
+            <button class="btn ghost" id="vigRand">🎲 Sortear</button>
+          </div>
+          <h3>Orden de la tabla</h3>
+          <div class="row"><button class="btn ghost" id="shuffle">🔀 Mezclar filas</button></div>
+          <h3>Portada</h3>
+          <div class="row"><button class="btn ghost" id="editCover">✎ Editar portada y colores</button></div>
+          <h3>Acceso</h3>
+          <div class="col">
+            <label>Contraseña de inspector <input type="password" id="codeInspector" autocomplete="new-password" placeholder="vacío = sin contraseña"></label>
+            <label>Contraseña de administrador <input type="password" id="codeAdmin" autocomplete="new-password" placeholder="vacío = sin contraseña"></label>
+            <button class="btn ghost" id="saveCodes">Guardar contraseñas</button>
+          </div>
+          <p class="muted small">Tip: en modo admin puedes hacer clic en cualquier texto de la página para editarlo.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="totals" id="totals"></section>
+  </main>
+
+  <footer><span data-edit="footer">Hecho con cuidado.</span></footer>
+</div>
+
+<!-- Check List (ventana flotante) -->
+<div id="ckBack" class="ck-back"></div>
+<div id="ckPop" class="ck-pop" role="dialog" aria-modal="true" aria-label="Check List">
+  <div class="ck-head">
+    <div>
+      <span class="chip" data-edit="ckChip">Inspector</span>
+      <h3 data-edit="ckTitle">Check List</h3>
+      <p class="muted small" data-edit="ckSub">Lo que se evalúa cada semana.</p>
+    </div>
+    <button class="round" id="ckClose" aria-label="Cerrar">✕</button>
+  </div>
+  <div class="ck-cols"><span>#</span><span>Criterio de inspección</span></div>
+  <ul id="ckList" class="ck-list"></ul>
+  <button class="btn ghost sm" id="ckAdd" hidden>+ Agregar elemento</button>
+</div>
+
+<!-- Diálogo: marcar -->
+<dialog id="markDlg">
+  <form method="dialog" class="dlg">
+    <h3 id="markWho"></h3>
+    <p class="muted small" id="markWhen"></p>
+    <div class="mark-btns">
+      <button type="button" class="mk ok" data-t="check">✓<small>Todo bien</small></button>
+      <button type="button" class="mk bad" data-t="cross">✕<small>Strike</small></button>
+    </div>
+    <input id="markNote" placeholder="Nota privada (opcional)">
+    <div class="row end">
+      <button type="button" class="btn ghost" id="markClear">Quitar</button>
+      <button type="button" class="btn ghost" id="markClose">Cerrar</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Diálogo: persona -->
+<dialog id="personDlg">
+  <form method="dialog" class="dlg" id="personForm">
+    <h3 id="personTitle">Colaborador</h3>
+    <div class="avatar-edit"><img id="personImg" alt=""></div>
+    <input id="personName" placeholder="Nombre" required>
+    <input id="personUrl" placeholder="URL de foto (opcional)">
+    <label class="btn ghost">Subir foto<input type="file" id="personFile" accept="image/*" hidden></label>
+    <div class="row end">
+      <button type="button" class="btn ghost" id="personCancel">Cancelar</button>
+      <button type="submit" class="btn dark">Guardar</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="app.js"></script>
+</body>
+</html>
